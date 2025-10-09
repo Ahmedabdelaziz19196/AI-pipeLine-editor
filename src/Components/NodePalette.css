@@ -1,0 +1,6 @@
+.draggable-type:hover {
+    border: 1px solid var(--main-color);
+    background-color: #e9ecef;
+    transform: scale(1.02);
+    transition: 0.1s ease-in-out;
+}
