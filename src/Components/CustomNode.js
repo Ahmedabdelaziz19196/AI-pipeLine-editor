@@ -3,6 +3,9 @@ import { Handle, Position } from "reactflow";
 import DeleteIcon from "@mui/icons-material/Delete";
 
 export default function CustomNode({ data, id }) {
+    let bgColor = "#f6f8fa";
+    if (data.status === "running") bgColor = "#fff3cd";
+    else if (data.status === "done") bgColor = "#d4edda";
     return (
         <div
             style={{
@@ -10,7 +13,7 @@ export default function CustomNode({ data, id }) {
                 borderRadius: "var(--border-radius)",
                 border: "1px solid var(--main-color)",
                 width: "fit-content",
-                background: "#f6f8fa",
+                background: bgColor,
                 boxShadow: "0px 0px 9px 3px rgb(0 0 0 / 10%)",
                 textAlign: "center",
                 display: "flex",

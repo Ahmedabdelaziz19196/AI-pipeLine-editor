@@ -2,39 +2,22 @@ import "./NodePalette.css";
 import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/Spinner";
 import { Alert } from "react-bootstrap";
-import axios from "axios";
-import { useEffect, useState } from "react";
+import { useData } from "../Context/DataContext";
 
-function NodePalette() {
-    // ====== State Management ======
-    const [responseData, setResponseData] = useState([]);
-    const [loader, setLoader] = useState(true);
-    const [error, setError] = useState("");
-
-    // ====== Fetch Node Types from API ======
-    useEffect(() => {
-        const controller = new AbortController();
-
-        axios
-            .get("http://localhost:8000/api/nodes")
-            .then((response) => {
-                // Save the fetched data to state
-                setResponseData(response.data);
-                // Hide loading spinner
-                setLoader(false);
-            })
-            .catch((error) => {
-                // Display error message and stop loading spinner
-                setError("Error Loading Data From Back-End");
-                setLoader(false);
-            });
-
-        // Cleanup function to abort the API call if component unmounts
-        return () => {
-            controller.abort();
-        };
-    }, []);
-
+function NodePalette({
+    handleExecute,
+    isRunning,
+    logsError,
+    setLogsError,
+    setIsRunClicked,
+}) {
+    const { responseData, isLoading, error } = useData();
+    function excutePipline() {
+        handleExecute();
+        setTimeout(() => {
+            setLogsError("");
+        }, 2000);
+    }
     return (
         <div
             style={{
@@ -73,7 +56,7 @@ function NodePalette() {
             >
                 {/* ====== Nodes List / Loader ====== */}
                 <div style={{ width: "100%", flex: "1" }}>
-                    {!loader ? (
+                    {!isLoading ? (
                         // Render fetched node types
                         responseData.map((type) => (
                             <div
@@ -132,8 +115,13 @@ function NodePalette() {
                         borderRadius: "var(--border-radius)",
                         cursor: "pointer",
                     }}
+                    onClick={() => {
+                        excutePipline();
+                        setIsRunClicked(true);
+                    }}
+                    disabled={isRunning}
                 >
-                    Run
+                    {isRunning ? "...Run" : "Run"}
                 </Button>
 
                 {/* ====== Error Message Alert ====== */}
@@ -147,6 +135,17 @@ function NodePalette() {
                     }}
                 >
                     <Alert variant="danger">{error}</Alert>
+                </div>
+                <div
+                    style={{
+                        position: "absolute",
+                        top: logsError.length > 1 ? "10px" : "-100px",
+                        left: "calc(50% + 195px / 2)",
+                        transform: "translateX(-50%)",
+                        transition: "top 0.2s",
+                    }}
+                >
+                    <Alert variant="danger">{logsError}</Alert>
                 </div>
             </div>
         </div>

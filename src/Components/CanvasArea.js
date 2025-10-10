@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactFlow, {
     ReactFlowProvider,
     addEdge,
@@ -12,9 +12,12 @@ import { v4 as uuidv4 } from "uuid";
 import { Alert } from "react-bootstrap";
 import CustomNode from "./CustomNode";
 import nodeValidation from "../functions/nodeValidation";
+import { useData } from "../Context/DataContext";
+
 const nodeTypes = { custom: CustomNode };
 
-function CanvasArea() {
+function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
+    const { responseData } = useData();
     const reactFlowWrapper = useRef(null);
     const rfInstance = useRef(null);
     const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -58,10 +61,26 @@ function CanvasArea() {
                 type: nodeType,
                 status: "idle",
                 onDelete: handleDeleteNode,
+                // isRunClicked: isRunClicked,
             },
         };
         setNodes([...nodes, newNode]);
     }
+
+    function updateNodeStatus(nodeId, status) {
+        setNodes((nds) =>
+            nds.map((node) =>
+                node.id === nodeId
+                    ? { ...node, data: { ...node.data, status } }
+                    : node
+            )
+        );
+    }
+
+    useEffect(() => {
+        handleNodesEdgesChange(nodes, edges, updateNodeStatus);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [nodes, edges]);
 
     function handleDeleteNode(id) {
         setNodes((nds) => nds.filter((node) => node.id !== id));
@@ -76,7 +95,7 @@ function CanvasArea() {
     }
 
     function hnadleConnect(params) {
-        const res = nodeValidation(params, nodes, edges);
+        const res = nodeValidation(params, nodes, edges, responseData);
         if (!res.state) {
             setNodeConnection(false);
             setNodeConnectError(res.error);
@@ -122,6 +141,7 @@ function CanvasArea() {
                     onEdgeClick={handleEdgeClick}
                     nodeTypes={nodeTypes}
                     fitView
+                    panOnDrag={true}
                 >
                     <Controls />
                     <Background />

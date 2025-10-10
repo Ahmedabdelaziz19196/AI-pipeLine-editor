@@ -1,12 +1,4 @@
-// List of node types with their corresponding order levels
-const data = [
-    { id: "1", name: "Data Source" },
-    { id: "2", name: "Transformer" },
-    { id: "3", name: "Model" },
-    { id: "4", name: "Sink" },
-];
-
-export default function nodeValidation(params, nodes, edges) {
+export default function nodeValidation(params, nodes, edges, responseData) {
     const { source, target } = params;
 
     //  1. Check if connection params are complete
@@ -55,8 +47,8 @@ export default function nodeValidation(params, nodes, edges) {
     }
 
     //  10. Get order level for both source and target types
-    const sLevel = data.find((item) => item.name === sourceType).id;
-    const tLevel = data.find((item) => item.name === targetType).id;
+    const sLevel = responseData.find((item) => item.name === sourceType).id;
+    const tLevel = responseData.find((item) => item.name === targetType).id;
     // (Alternative approach using typeLevel object is commented above)
 
     //  11. Validate connection order — source must be before target in hierarchy

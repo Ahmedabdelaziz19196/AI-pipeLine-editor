@@ -1,5 +1,6 @@
 body {
     font-family: "Roboto", sans-serif;
+    overflow: hidden;
 }
 :root {
     --main-color: #0d6efd;
@@ -18,6 +19,9 @@ body {
     align-items: center;
 }
 
+.close-log:hover {
+    color: var(--main-color);
+}
 /* Roboto font */
 @font-face {
     font-family: "Roboto";
