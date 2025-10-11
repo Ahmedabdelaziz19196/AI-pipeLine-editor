@@ -20,6 +20,9 @@ function DataProvider({ children }) {
     // State to hold any API error message as string
     const [error, setError] = useState("");
 
+    // Change baseUrl if backend runs on a different host or port
+    const baseUrl = "http://127.0.0.1:8000";
+
     /**
      * useEffect hook: Performs initial API fetch for node types on component mount.
      * Uses AbortController for cleanup on unmount to prevent memory leaks from pending requests.
@@ -29,7 +32,7 @@ function DataProvider({ children }) {
         const controller = new AbortController();
 
         axios
-            .get("http://localhost:8000/api/nodes")
+            .get(`${baseUrl}/api/nodes`)
             .then((apiResponse) => {
                 // Renamed param from 'response' to 'apiResponse' for descriptive naming
                 // Save the fetched data to state
