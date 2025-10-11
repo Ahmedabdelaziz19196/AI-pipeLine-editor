@@ -1,5 +1,15 @@
-export default function nodeValidation(params, nodes, edges, responseData) {
-    const { source, target } = params;
+/**
+ * Validates a proposed connection between two nodes in the AI pipeline graph.
+ * Checks for completeness, self-links, existence, type rules, single input/output, and hierarchical order.
+ * Returns validation result with state (true/false) and error message if invalid.
+ */
+export default function nodeValidation(
+    connectionParams,
+    allNodes,
+    allEdges,
+    nodeTypeData
+) {
+    const { source, target } = connectionParams;
 
     //  1. Check if connection params are complete
     if (!source || !target) {
@@ -12,8 +22,8 @@ export default function nodeValidation(params, nodes, edges, responseData) {
     }
 
     //  3. Find the actual source and target nodes from the nodes array
-    const sourceNode = nodes.find((n) => n.id === source);
-    const targetNode = nodes.find((n) => n.id === target);
+    const sourceNode = allNodes.find((node) => node.id === source);
+    const targetNode = allNodes.find((node) => node.id === target);
 
     //  4. Ensure both source and target nodes exist
     if (!sourceNode || !targetNode) {
@@ -35,24 +45,28 @@ export default function nodeValidation(params, nodes, edges, responseData) {
     }
 
     //  8. Ensure the target node doesn’t already have another input connection
-    const targetHasInput = edges.some((e) => e.target === target);
+    const targetHasInput = allEdges.some((edge) => edge.target === target);
     if (targetHasInput) {
         return { state: false, error: "Target already has an input" };
     }
 
     //  9. Ensure the source node doesn’t already have another output connection
-    const sourceHasOutput = edges.some((e) => e.source === source);
+    const sourceHasOutput = allEdges.some((edge) => edge.source === source);
     if (sourceHasOutput) {
         return { state: false, error: "Source already has an output" };
     }
 
     //  10. Get order level for both source and target types
-    const sLevel = responseData.find((item) => item.name === sourceType).id;
-    const tLevel = responseData.find((item) => item.name === targetType).id;
+    const sourceLevel = nodeTypeData.find(
+        (typeItem) => typeItem.name === sourceType
+    ).id;
+    const targetLevel = nodeTypeData.find(
+        (typeItem) => typeItem.name === targetType
+    ).id;
     // (Alternative approach using typeLevel object is commented above)
 
     //  11. Validate connection order — source must be before target in hierarchy
-    if (sLevel > tLevel || sLevel === tLevel) {
+    if (sourceLevel > targetLevel || sourceLevel === targetLevel) {
         return { state: false, error: "Wrong order of connection" };
     }
 
