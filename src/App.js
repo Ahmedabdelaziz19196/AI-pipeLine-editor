@@ -15,6 +15,7 @@ function App() {
     const [isRunClicked, setIsRunClicked] = useState(false);
     const [isRunning, setIsRunning] = useState(false);
     const [updateNodeStatus, setUpdateNodeStatus] = useState(null);
+    const [addNodeHandler, setAddNodeHandler] = useState(null);
 
     //set Nodes and Edges from canves
     function handleNodesEdgesChange(newNodes, newEdges, updateNodeStatus) {
@@ -57,10 +58,10 @@ function App() {
         setNodesChainsId(theChains);
         const namedChain = theChains.map((chain) =>
             chain.map((node) => {
-                if (node[0] === "1") return "Data Source";
-                if (node[0] === "2") return "Transformer";
-                if (node[0] === "3") return "Model";
-                if (node[0] === "4") return "Sink";
+                if (node.split("_")[0] === "Data Source") return "Data Source";
+                if (node.split("_")[0] === "Transformer") return "Transformer";
+                if (node.split("_")[0] === "Model") return "Model";
+                if (node.split("_")[0] === "Sink") return "Sink";
                 return "Unknown";
             })
         );
@@ -85,6 +86,15 @@ function App() {
                         i + 1
                     }: must start with Data Source and end with Sink.`,
                 ]);
+
+                for (let i = 0; i < chainIds.length; i++) {
+                    await new Promise((resolve) => setTimeout(resolve, 1000));
+                    updateNodeStatus(chainIds[i], "running");
+                    await new Promise((resolve) => setTimeout(resolve, 1000));
+                    updateNodeStatus(chainIds[i], "error");
+                    await new Promise((resolve) => setTimeout(resolve, 1000));
+                }
+
                 continue;
             }
 
@@ -92,9 +102,10 @@ function App() {
                 const nodeId = chainIds[j];
                 const nodeName = chainNames[j];
 
+                await new Promise((resolve) => setTimeout(resolve, 1000));
+
                 updateNodeStatus(nodeId, "running");
 
-                // انتظر ثانية
                 await new Promise((resolve) => setTimeout(resolve, 1000));
 
                 updateNodeStatus(nodeId, "done");
@@ -138,13 +149,14 @@ function App() {
     }
 
     return (
-        <div style={{ display: "flex" }}>
+        <div className="d-flex flex-column flex-md-row">
             <NodePalette
                 handleExecute={handleExecute}
                 isRunning={isRunning}
                 logsError={logsError}
                 setLogsError={setLogsError}
                 setIsRunClicked={setIsRunClicked}
+                addNodeHandler={addNodeHandler}
             />
 
             <div style={{ flex: "1" }}>
@@ -152,6 +164,7 @@ function App() {
                     handleNodesEdgesChange={handleNodesEdgesChange}
                     setNewNodes={setNewNodes}
                     isRunClicked={isRunClicked}
+                    setAddNodeHandler={setAddNodeHandler}
                 />
             </div>
             <NodeLogs logs={logs} setLogs={setLogs} />

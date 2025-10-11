@@ -1,20 +1,27 @@
 import CloseIcon from "@mui/icons-material/Close";
+import { useMediaQuery } from "react-responsive";
+
 function NodeLogs({ logs, setLogs }) {
+    const isMobile = useMediaQuery({ maxWidth: 768 });
+
     return (
         <div
             style={{
                 background: "#f6f8fa",
-                height: "500px",
-                width: "400px",
-                transform: "translateY(-50%)",
-                position: "absolute",
-                top: "50%",
-                right: logs.length > 0 ? "0px" : "-400px",
+                height: isMobile ? "200px" : "500px",
+                width: isMobile ? "80%" : "400px",
+                transform: isMobile
+                    ? " translate(-50%, -50%)"
+                    : "translateY(-50%)",
+                position: "fixed",
+                top: isMobile ? (logs.length > 0 ? "324px" : "0px") : "50%",
+                right: isMobile ? "0px" : logs.length > 0 ? "0px" : "-400px",
+                left: isMobile ? "50%" : "",
                 borderRadius: "var(--border-radius)",
                 boxShadow: "rgba(0, 0, 0, 0.1) 0px 0px 9px 3px",
                 transition: "0.2s",
                 overflowY: "auto",
-                zIndex: 1000,
+                zIndex: 1,
             }}
         >
             <div
@@ -26,6 +33,8 @@ function NodeLogs({ logs, setLogs }) {
                     justifyContent: "flex-end",
                     fontWeight: "bold",
                     cursor: "pointer",
+                    position: "sticky",
+                    top: "0px",
                 }}
                 className="close-log"
                 onClick={() => setLogs([])}
@@ -35,7 +44,12 @@ function NodeLogs({ logs, setLogs }) {
 
             <div style={{ padding: "0px 10px" }}>
                 {logs.length === 0 ? (
-                    <p style={{ textAlign: "center", color: "#888" }}>
+                    <p
+                        style={{
+                            textAlign: "center",
+                            color: "#888",
+                        }}
+                    >
                         No logs available.
                     </p>
                 ) : (

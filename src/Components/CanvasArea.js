@@ -13,10 +13,16 @@ import { Alert } from "react-bootstrap";
 import CustomNode from "./CustomNode";
 import nodeValidation from "../functions/nodeValidation";
 import { useData } from "../Context/DataContext";
+import { useMediaQuery } from "react-responsive";
 
 const nodeTypes = { custom: CustomNode };
 
-function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
+function CanvasArea({
+    handleNodesEdgesChange,
+    isRunClicked,
+    setAddNodeHandler,
+}) {
+    const isMobile = useMediaQuery({ maxWidth: 768 });
     const { responseData } = useData();
     const reactFlowWrapper = useRef(null);
     const rfInstance = useRef(null);
@@ -24,6 +30,48 @@ function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
     const [edges, setEdges, onEdgesChange] = useEdgesState([]);
     const [nodeConnction, setNodeConnection] = useState(true);
     const [nodeConnectError, setNodeConnectError] = useState("");
+
+    useEffect(() => {
+        if (isRunClicked) {
+            setNodes((nds) =>
+                nds.map((node) => ({
+                    ...node,
+                    data: { ...node.data, status: "idle" },
+                }))
+            );
+        }
+    }, [isRunClicked, setNodes]);
+
+    useEffect(() => {
+        function handleAddNode(nodeType) {
+            if (!rfInstance.current) return;
+            const rect = reactFlowWrapper.current.getBoundingClientRect();
+            const centerScreenX = rect.left + rect.width / 2;
+            const centerScreenY = rect.top + rect.height / 2;
+            const position = rfInstance.current.screenToFlowPosition({
+                x: centerScreenX,
+                y: centerScreenY,
+            });
+            const newNode = {
+                id: `${nodeType}_${uuidv4()}`,
+                type: "custom",
+                position,
+                data: {
+                    label: nodeType,
+                    type: nodeType,
+                    status: "idle",
+                    onDelete: handleDeleteNode,
+                },
+            };
+
+            setNodes((nds) => [...nds, newNode]);
+        }
+
+        if (setAddNodeHandler) {
+            setAddNodeHandler(() => handleAddNode);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [setAddNodeHandler, setNodes]);
 
     function onDrop(e) {
         e.preventDefault();
@@ -35,25 +83,8 @@ function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
             x: e.clientX - reactFlowBounds.left,
             y: e.clientY - reactFlowBounds.top,
         });
-        let nodeId = "";
-        switch (nodeType) {
-            case "Data Source":
-                nodeId = 1;
-                break;
-            case "Transformer":
-                nodeId = 2;
-                break;
-            case "Model":
-                nodeId = 3;
-                break;
-            case "Sink":
-                nodeId = 4;
-                break;
-            default:
-                break;
-        }
         const newNode = {
-            id: `${nodeId}_${uuidv4()}`,
+            id: `${nodeType}_${uuidv4()}`,
             type: "custom",
             position,
             data: {
@@ -61,7 +92,6 @@ function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
                 type: nodeType,
                 status: "idle",
                 onDelete: handleDeleteNode,
-                // isRunClicked: isRunClicked,
             },
         };
         setNodes([...nodes, newNode]);
@@ -122,7 +152,7 @@ function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
     return (
         <div
             style={{
-                height: "100vh",
+                height: isMobile ? "calc(100vh - 220px)" : "100vh",
                 padding: "15px",
             }}
             ref={reactFlowWrapper}
@@ -142,6 +172,7 @@ function CanvasArea({ handleNodesEdgesChange, isRunClicked }) {
                     nodeTypes={nodeTypes}
                     fitView
                     panOnDrag={true}
+                    selectionOnDrag={true}
                 >
                     <Controls />
                     <Background />

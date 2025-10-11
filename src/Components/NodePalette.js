@@ -3,13 +3,15 @@ import Button from "react-bootstrap/Button";
 import Spinner from "react-bootstrap/Spinner";
 import { Alert } from "react-bootstrap";
 import { useData } from "../Context/DataContext";
-
+import { useMediaQuery } from "react-responsive";
+import Grid from "@mui/material/Grid";
 function NodePalette({
     handleExecute,
     isRunning,
     logsError,
     setLogsError,
     setIsRunClicked,
+    addNodeHandler,
 }) {
     const { responseData, isLoading, error } = useData();
     function excutePipline() {
@@ -18,19 +20,22 @@ function NodePalette({
             setLogsError("");
         }, 2000);
     }
+    const isMobile = useMediaQuery({ maxWidth: 768 });
     return (
         <div
             style={{
-                height: "100vh",
+                height: isMobile ? "220px" : "100vh",
                 backgroundColor: "#ebebeb",
                 borderRight: "1px solid #d5d5d5",
                 boxShadow: "2px 0 8px rgba(0, 0, 0, 0.08)",
                 padding: "15px",
                 display: "flex",
                 flexDirection: "column",
-                gap: "30px",
-                width: "195px",
+                gap: isMobile ? "0px" : "30px",
+                width: isMobile ? "100%" : "195px",
+                zIndex: "999",
             }}
+            className="palette"
         >
             {/* ====== Title Section ====== */}
             <p
@@ -55,38 +60,48 @@ function NodePalette({
                 }}
             >
                 {/* ====== Nodes List / Loader ====== */}
-                <div style={{ width: "100%", flex: "1" }}>
+
+                <Grid container spacing={1}>
                     {!isLoading ? (
                         // Render fetched node types
                         responseData.map((type) => (
-                            <div
+                            <Grid
                                 key={type.id}
-                                className="draggable-type center-element"
-                                style={{
-                                    height: "70px",
-                                    width: "100%",
-                                    background: "#f6f8fa",
-                                    borderRadius: "var(--border-radius)",
-                                    boxShadow:
-                                        "0px 0px 10px rgba(0, 0, 0, 0.1)",
-                                    fontWeight: "bold",
-                                    textTransform: "uppercase",
-                                    cursor: "pointer",
-                                    marginBottom: "15px",
-                                    textAlign: "center",
-                                }}
-                                // Make each node draggable
-                                draggable
-                                onDragStart={(e) => {
-                                    e.dataTransfer.setData(
-                                        "application/reactflow",
-                                        type.name
-                                    );
-                                    e.dataTransfer.effectAllowed = "move";
-                                }}
+                                size={{ xs: 6, sm: 6, md: 12, lg: 12 }}
                             >
-                                {type.name}
-                            </div>
+                                <div
+                                    className="draggable-type center-element"
+                                    style={{
+                                        height: isMobile ? "40px" : "70px",
+                                        width: "100%",
+                                        background: "#f6f8fa",
+                                        borderRadius: "var(--border-radius)",
+                                        boxShadow:
+                                            "0px 0px 10px rgba(0, 0, 0, 0.1)",
+                                        fontWeight: "bold",
+                                        textTransform: "uppercase",
+                                        cursor: isMobile ? "pointer" : "grab",
+                                        marginBottom: isMobile ? "0px" : "15px",
+                                        textAlign: "center",
+                                    }}
+                                    // Make each node draggable on desktop
+                                    draggable={!isMobile}
+                                    onDragStart={(e) => {
+                                        e.dataTransfer.setData(
+                                            "application/reactflow",
+                                            type.name
+                                        );
+                                        e.dataTransfer.effectAllowed = "move";
+                                    }}
+                                    onClick={() => {
+                                        if (isMobile && addNodeHandler) {
+                                            addNodeHandler(type.name);
+                                        }
+                                    }}
+                                >
+                                    {type.name}
+                                </div>
+                            </Grid>
                         ))
                     ) : (
                         // Show loading spinner while fetching data
@@ -101,7 +116,7 @@ function NodePalette({
                             <Spinner animation="border" role="status" />
                         </div>
                     )}
-                </div>
+                </Grid>
 
                 {/* ====== Run Button (Execute Pipeline Later) ====== */}
                 <Button
@@ -121,7 +136,7 @@ function NodePalette({
                     }}
                     disabled={isRunning}
                 >
-                    {isRunning ? "...Run" : "Run"}
+                    {isRunning ? "...Running" : "Run"}
                 </Button>
 
                 {/* ====== Error Message Alert ====== */}
@@ -129,7 +144,7 @@ function NodePalette({
                     style={{
                         position: "absolute",
                         top: error ? "10px" : "-100px",
-                        left: "calc(50% + 195px / 2)",
+                        left: isMobile ? "50%" : "calc(50% + 195px / 2)",
                         transform: "translateX(-50%)",
                         transition: "top 0.2s",
                     }}
@@ -140,7 +155,7 @@ function NodePalette({
                     style={{
                         position: "absolute",
                         top: logsError.length > 1 ? "10px" : "-100px",
-                        left: "calc(50% + 195px / 2)",
+                        left: isMobile ? "50%" : "calc(50% + 195px / 2)",
                         transform: "translateX(-50%)",
                         transition: "top 0.2s",
                     }}
