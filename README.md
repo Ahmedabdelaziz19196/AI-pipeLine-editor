@@ -1,70 +1,75 @@
-# Getting Started with Create React App
+# Visual AI Pipeline Editor
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React-based interactive tool for building AI pipelines: drag nodes from a palette, connect them with validation, and simulate execution with UI updates and logs. No real AI – frontend simulation only.
 
-## Available Scripts
+## Prerequisites
 
-In the project directory, you can run:
+-   Node.js v16+
+-   npm v8+ (or yarn).
+-   Docker v20+ (for frontend containerization).
+-   Python 3.8+ (for provided mock backend; optional if using Docker).
 
-### `npm start`
+## Setup Instructions
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Local Development (Non-Docker)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+1. Clone the repository:
+2. Install frontend dependencies:
+3. Run the provided mock backend (from interview task PDF):
 
-### `npm test`
+-   Use app.py and Dockerfile in backend/ (or root):
+-   Or build/run Dockerized backend:
+-   API at http://127.0.0.1:8000/api/nodes (1s delay).
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+4. Start frontend:
 
-### `npm run build`
+-   App at http://localhost:3000.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Dockerized Setup (Frontend Only – Recommended)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+    Frontend is fully Dockerized for minimal setup. Backend uses the provided mock (Dockerized as per PDF).
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Build and run frontend:
 
-### `npm run eject`
+-   App at http://localhost:3000 (connects to backend on 8000).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2. With Backend (Provided Mock):
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+-   Run backend Docker (from PDF Dockerfile):
+-   Then run frontend as above.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Running Tests
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Unit/integration tests for validation and execution:
 
-## Learn More
+-   Coverage: `npm test -- --coverage`.
+-   100% pass; covers edge cases in connections and chains.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Architecture and State Management
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+-   **Tech Stack**: React 19 (JS), React Flow for canvas (drag/connect), Bootstrap/MUI for UI, Axios for API.
+-   **State Management**:
+    -   `useState` for local (nodes, edges, logs, running flag).
+    -   React Flow hooks for graph (useNodesState/useEdgesState).
+    -   Context API (DataContext) for API data (loading/error).
+    -   Callbacks for sync (e.g., handleNodesEdgesChange from CanvasArea to App).
+-   **Flow**: API fetch → Drag/add nodes → Validate connect → Compute chains → Simulate execute with delays/status/logs.
+-   **Structure**:
+    -   `src/Components/`: UI (CanvasArea, NodePalette, etc.).
+    -   `src/Context/`: DataContext.
+    -   `src/functions/`: Utilities (nodeValidation, computeNodeChains).
+    -   `backend/`: Provided mock (app.py, Dockerfile from task).
 
-### Code Splitting
+## Key Assumptions
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+-   Backend: Uses provided mock API on port:8000 .
+-   Validation: Levels prevent cycles; one I/O per node.
+-   Mobile: Center add on click.
 
-### Analyzing the Bundle Size
+## Limitations & Incomplete Features (Time Constraints)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+-   Backend: Not custom; used provided mock/Dockerfile.
+-   Testing: Minimal (validation/chains); no full E2E.
+-   No TS: JS for speed.
 
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Contact for questions. Thanks!

@@ -83,11 +83,11 @@ function App() {
         // Map chain IDs to readable names based on node type prefix
         const namedChains = computedChains.map((chain) =>
             chain.map((nodeId) => {
-                const nodePrefix = nodeId.split("_")[0];
-                if (nodePrefix === "Data Source") return "Data Source";
-                if (nodePrefix === "Transformer") return "Transformer";
-                if (nodePrefix === "Model") return "Model";
-                if (nodePrefix === "Sink") return "Sink";
+                const nodeStart = nodeId.split("_")[0];
+                if (nodeStart === "Data Source") return "Data Source";
+                if (nodeStart === "Transformer") return "Transformer";
+                if (nodeStart === "Model") return "Model";
+                if (nodeStart === "Sink") return "Sink";
                 return "Unknown";
             })
         );
